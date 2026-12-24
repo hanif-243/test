@@ -23,7 +23,7 @@
   try { sessionStorage.setItem('ak_mc_shown_' + ('demo-' + who).slice(-12), '1'); } catch (e) { }
   shim.setItem('akbar_missed_snooze', JSON.stringify({ until: Date.now() + 864e5, count: 9999 })); [0, 1].forEach(function (n) { [Date.now(), Date.now() + 198e5].forEach(function (t) { shim.setItem('pb_notice_' + new Date(t + n * 864e5).toISOString().slice(0, 10), '1'); }); });
   W.AK_TEST = { who: who, roles: ROLES }; W.AK_DEMO = null; document.documentElement.classList.add('ak-test');
-  document.write('<script src="demo/' + who + '.js?v=3557b805c6"><\/script>');
+  document.write('<script src="demo/' + who + '.js?v=d4d470190f"><\/script>');
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p2 = function (n) { return ('0' + n).slice(-2); };
   var clone = function (v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
   var stampOf = function (t) { var x = new Date(t), H = x.getUTCHours(); return p2(x.getUTCDate()) + ' ' + MON[x.getUTCMonth()] + ' ' + x.getUTCFullYear() + ', ' + p2(H % 12 || 12) + ':' + p2(x.getUTCMinutes()) + ' ' + (H < 12 ? 'AM' : 'PM') + ' — '; };
@@ -32969,11 +32969,11 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 .vc-i b { display: block; font-size: 13px; font-weight: 600; } .vc-i span { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
 .vc-i.fx { opacity: .6; } .vc-i.fx b { text-decoration: line-through; }
 </style>
-<link rel="stylesheet" href="layer.css?v=3557b805c6"><style>#akTest{position:fixed;left:12px;bottom:12px;z-index:900;width:188px;box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#FFC45C;color:#141A2B;font:500 12px/1.3 'IBM Plex Sans',sans-serif;display:grid;gap:4px}
+<link rel="stylesheet" href="layer.css?v=d4d470190f"><style>#akTest{position:fixed;left:12px;bottom:12px;z-index:900;width:188px;box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#FFC45C;color:#141A2B;font:500 12px/1.3 'IBM Plex Sans',sans-serif;display:grid;gap:4px}
 #akTest select{height:28px;border:1px solid rgba(20,26,43,.25);border-radius:7px;background:#fff;color:#141A2B;font:500 13px/1 'IBM Plex Sans',sans-serif;padding:0 6px;width:100%}
 html.ak-test #nxSide{padding-bottom:88px}
 @media(max-width:900px){#akTest{left:auto;right:12px;bottom:76px;width:auto;grid-auto-flow:column;align-items:center;gap:8px;padding:5px 6px 5px 10px}#akTest select{width:auto}}
 @media print{#akTest{display:none}}
-</style><script src="layer.js?v=3557b805c6"></script>
+</style><script src="layer.js?v=d4d470190f"></script>
 </body>
 </html>

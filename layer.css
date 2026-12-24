@@ -173,3 +173,6 @@ html.nx .tcq-hd{background:#12172B!important;border-bottom:0!important}html.nx .
 html.nx.nx-fil #statusFilterBar{flex-wrap:wrap!important;overflow:visible!important}
 
 html.nx.nx-fil body #statusFilterBar{flex-wrap:wrap!important;overflow:visible!important;height:auto!important;max-height:none!important;mask:none!important}html.nx.nx-fil body #statusFilterBar .lv-tools{position:static!important;flex-basis:100%;justify-content:flex-end;background:none!important}
+
+/* small laptops: name and country share one column so nothing touches */
+@media(min-width:901px) and (max-width:1340px){.nx-g1{grid-template-columns:minmax(0,1fr) 300px}.nx-dr>b+.nx-c{display:none}.nx-ph{display:block!important}.nx-dr{gap:14px}.nx-g2{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.nx-hw{width:130px;padding-left:12px!important}.nx-c em{white-space:nowrap}}
