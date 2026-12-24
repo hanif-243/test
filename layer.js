@@ -21,7 +21,7 @@ var q = function (a, v) { return 'data-' + a + (v ? '="' + v + '"' : ''); };
 var MENU = [
   { n: 'Today', i: 'home', it: [I('Overview', '', { dash: 'overview' }), I('Last 7 days', '', { dash: 'week' }), I('Follow-ups', '', { dash: 'leads', st: 'FollowUps' })] },
   { n: 'Leads', i: 'users', it: 'leads' },
-  { n: 'Students', i: 'cap', it: [I('Applications', q('view', 'app-dashboard'), { t: 'Dashboard' }), I('Application list', q('view', 'app-dashboard'), { t: 'Applications', tab: 1 }), I('My queue', q('view', 'app-dashboard'), { t: 'My queue', tab: 1 }), I('Documents', q('view', 'app-docs'), { t: 'Student Docs' }), I('Deadlines', q('own-view', 'deadlines')), I('Visa cases', q('visa-view', 'cases'), { t: 'Cases' }), I('Appointments', q('visa-view', 'appointments')), I('Visa documents', q('visa-view', 'documents'), { t: 'Documents' }), I('Course finder', q('cf-view')), I('Scholarships', q('fin-view', 'scholarships')), I('Accommodation', q('fin-view', 'accommodation')), I('IELTS classes', q('td-view', 'ielts'), { h: 'IELTS' }), I('Travel desk', q('td-view', 'travel'), { h: 'Travel' }), I('Student portals', q('view', 'student-portals'), { t: 'Student Portals' }), I('Questions', q('sq-view', 'questions'))] },
+  { n: 'Students', i: 'cap', it: [I('Applications', q('view', 'app-dashboard'), { t: 'Dashboard' }), I('Application list', q('view', 'app-dashboard'), { t: 'Applications', tab: 1 }), I('My queue', q('view', 'app-dashboard'), { t: 'My queue', tab: 1 }), I('Documents', q('view', 'app-docs'), { t: 'Student Docs' }), I('Deadlines', q('own-view', 'deadlines')), I('Visa cases', q('visa-view', 'cases'), { t: 'Cases' }), I('Appointments', q('visa-view', 'appointments')), I('Visa documents', q('visa-view', 'documents'), { t: 'Documents' }), I('Google reviews', '', { hub: 'reviews' }), I('Course finder', q('cf-view')), I('Scholarships', q('fin-view', 'scholarships')), I('Accommodation', q('fin-view', 'accommodation')), I('IELTS classes', q('td-view', 'ielts'), { h: 'IELTS' }), I('Travel desk', q('td-view', 'travel'), { h: 'Travel' }), I('Student portals', q('view', 'student-portals'), { t: 'Student Portals' }), I('Questions', q('sq-view', 'questions'))] },
   { n: 'Partners', i: 'hand', it: [I('B2B desk', q('b2b-view', 'desk'), { t: 'Students' }), I('Agents and dues', q('b2b-view', 'desk'), { t: 'Agents & dues', tab: 1 }), I('Performance', q('b2b-view', 'desk'), { t: 'Performance', tab: 1 }), I('Referrals', q('b2b-view', 'desk'), { t: 'Referrals', tab: 1 }), I('Marketing kit', q('b2b-view', 'desk'), { t: 'Marketing kit', tab: 1 }), I('Agreements', q('fin-view', 'mous'), { t: 'MOUs' })] },
   { n: 'Marketing', i: 'mega', it: [I('Meta ads', q('ma-view', 'meta-ads')), I('Campaigns', q('ma-view', 'meta-campaigns'), { t: 'Campaign Manager' }), I('Ad performance', q('ma-view', 'meta-ad-performance'), { t: 'Ad Performance' }), I('Meta report', q('ma-view', 'meta-report'), { t: 'Report' }), I('Landing pages', q('lp-open')), I('Events and QR', q('ev-view', 'events')), I('Content calendar', q('cc-open')), I('Emails', q('view', 'emails')), I('WhatsApp campaigns', q('view', 'campaigns')), I('WhatsApp templates', q('view', 'wa-templates'))] },
   { n: 'Money', i: 'coin', it: [I('Overview', q('fin-view', 'financials')), I('Payments', q('fin-view', 'payments')), I('Commissions', q('fin-view', 'commissions')), I('Invoices', q('fin-view', 'invoices')), I('Enrolments', q('fin-view', 'enrollments'), { t: 'Enrollments' }), I('Refunds', q('fin-view', 'refunds')), I('Services', q('fin-view', 'services')), I('Pipeline', q('fin-view', 'revenue-pipeline')), I('Budget', q('fin-view', 'budget')), I('Profit and loss', q('fin-view', 'pnl'), { t: 'P&L' }), I('Branch profit', q('own-view', 'bpnl')), I('Cost per student', q('own-view', 'cps')), I('Money reminders', q('own-view', 'reminders')), I('University fees', q('fin-view', 'university-fees'), { t: 'Uni Fees' }), I('Exchange rates', q('fin-view', 'fx-rates'), { t: 'Exchange Rates' })] },
@@ -42,7 +42,7 @@ function can(it) {
   if (it.el) return true;
   if (it.dash) { var t = dashTab(it.dash); if (!t || t.style.display === 'none') return false; if (it.st === 'FollowUps') return !!$('sfFollowUpsBtn') && $('sfFollowUpsBtn').style.display !== 'none'; return true; }
   if (it.btn) { var b = $(it.btn); return !!b && b.style.display !== 'none'; }
-  if (it.hub) return true;
+  if (it.hub) return it.hub !== 'reviews' || !document.body.classList.contains('tc-staff');
   return shown(node(it));
 }
 function leadItems() {
@@ -241,7 +241,7 @@ addEventListener('resize', function () { if (H.dataset.nxShow === 'side') { plac
 function firstCallMins(r) { var re = /\[(\d{1,2}) (\w{3})\w* (\d{4}),? (\d{1,2}):(\d{2}) ?([AP]M)?/gi, m, best = 0, t = String(r.remark || ''); while ((m = re.exec(t))) { var h = +m[4]; if (m[6]) h = h % 12 + (/p/i.test(m[6]) ? 12 : 0); var x = new Date(m[1] + ' ' + m[2] + ' ' + m[3]).setHours(h, +m[5]); if (!best || x < best) best = x; } return best ? (best - Date.parse(r.createdAt)) / 6e4 : null; }
 var hubSig = '';
 function drawHub() {
-  if (!hub) return; var m = MENU.filter(function (x) { return x.n === (hub === 'reports' ? 'Reports' : 'Settings'); })[0], l = items(m).filter(function (i) { return !i.hub; }), s = hub + l.length + scoped().length + activeBranch; if (s === hubSig && page.innerHTML) return; hubSig = s;
+  if (!hub) return; if (window.nxHubs && window.nxHubs[hub]) { hubSig = ''; return window.nxHubs[hub](page); } var m = MENU.filter(function (x) { return x.n === (hub === 'reports' ? 'Reports' : 'Settings'); })[0], l = items(m).filter(function (i) { return !i.hub; }), s = hub + l.length + scoped().length + activeBranch; if (s === hubSig && page.innerHTML) return; hubSig = s;
   var row = function (i, d) { return '<button type="button" data-nx-go="' + (i.m0 || m.n) + '|' + esc(i.l) + '"><span><b>' + esc(i.l) + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>' + ic('arrow', 17) + '</button>'; };
   if (hub === 'reports') {
     var W = [], i; for (i = 7; i >= 0; i--) { var a = Date.now() - (i + 1) * 6048e5, x = scoped().filter(function (r) { var c = Date.parse(r.createdAt); return c >= a && c < a + 6048e5; }); W.push(x.length ? Math.round(x.filter(function (r) { var f = firstCallMins(r); return f !== null && f <= 60; }).length / x.length * 100) : null); }
@@ -299,7 +299,7 @@ function watch() {
 build(); watch();
 function ready() { var a = $('mainApp'), l = $('loginScreen'), on = !!openDesk() || (typeof allRows !== 'undefined' && allRows.length > 0) || (a && a.style.display !== 'none' && (!l || l.style.display === 'none')); if (l && l.style.display !== 'none' && l.offsetHeight) on = false; if (on !== H.classList.contains('nx')) { H.classList.toggle('nx', on); paint(); } return on; }
 new MutationObserver(ready).observe($('loginScreen') || document.body, { attributes: true, attributeFilter: ['style'] }); new MutationObserver(ready).observe($('mainApp') || document.body, { attributes: true, attributeFilter: ['style'] }); ready();
-window.nx = { menu: function () { return MENU.map(function (m) { return [m.n, items(m).map(function (i) { return i.l; })]; }); }, where: function () { var w = where(); return w.m + '|' + (w.it ? w.it.l : '') + '|' + vis().join('+'); }, tabText: tabText, openDesk: openDesk, ic: ic, esc: esc, jump: jump, tile: tile, paint: paint, P: P };
+window.nx = { has: function (m, l) { return !home && MENU.some(function (x) { return x.n === m && items(x).some(function (i) { return i.l === l; }); }); },  menu: function () { return MENU.map(function (m) { return [m.n, items(m).map(function (i) { return i.l; })]; }); }, where: function () { var w = where(); return w.m + '|' + (w.it ? w.it.l : '') + '|' + vis().join('+'); }, tabText: tabText, openDesk: openDesk, ic: ic, esc: esc, jump: jump, tile: tile, paint: paint, P: P };
 })();
 
 /* v246 the one special piece on each page. It only reads answers the page already asked for: no extra server calls. */
@@ -372,4 +372,167 @@ window.nxTitle = function (d, tab) {
   return '';
 };
 function draw() { var d = N.openDesk(); if (d && window.nxOn[d]) try { window.nxOn[d](document.getElementById(d), N.tabText(d)); } catch (e) { console.error('new look extra skipped', d, e); } }
+})();
+
+/* v247 three additions: speak the remark, parent link, Google review request */
+(function () {
+'use strict';
+if (!window.nx || window.nxAdds) return; window.nxAdds = 1;
+var N = window.nx, esc = N.esc, $ = function (i) { return document.getElementById(i); }, H = document.documentElement;
+N.P.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>';
+N.P.star = '<path d="M12 4l2.500 5.100 5.500.8-4 3.900 1 5.600-5-2.700-5 2.700 1-5.600-4-3.900 5.500-.8z"/>';
+N.P.copy = '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>';
+function call(fn) { var a = [].slice.call(arguments, 1); return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, [window._authToken].concat(a)); }); }
+function say(t, bad) { if (typeof showToast === 'function') showToast(t, bad ? 'error' : 'success'); }
+function msg(e) { return String(e && e.message || e || 'Something went wrong').replace(/^Error:\s*/, ''); }
+function when(s) { var t = Date.parse(s); return t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''; }
+function ago(s) { var d = Math.floor((Date.now() - Date.parse(s)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+function copy(t) { var ok = function () { say('Link copied'); }; if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { say('Press and hold the link to copy it', 1); }); }
+function whatsapp(phone, text) { var u = typeof waLink === 'function' ? waLink(phone) : ''; if (!u) { say('This phone number does not look right', 1); return false; } window.open(u + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); return true; }
+
+/* ---------- window ---------- */
+var dlg = document.createElement('dialog'); dlg.id = 'nxDlg'; dlg.setAttribute('aria-labelledby', 'nxDlgT'); document.body.appendChild(dlg);
+dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
+/* keys pressed in this window must not reach the shortcuts of the page behind it */
+dlg.addEventListener('keydown', function (e) { e.stopPropagation(); });
+function open(t, sub, body) { dlg.innerHTML = '<div class="nxd"><header><div><h2 id="nxDlgT">' + esc(t) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button type="button" class="nx-b sq" data-x aria-label="Close">' + N.ic('x') + '</button></header><div class="nxd-b">' + body + '</div></div>'; if (!dlg.open) dlg.showModal(); }
+
+/* ================= 1. speak the remark ================= */
+var LANG = [['en-IN', 'EN', 'English'], ['hi-IN', 'HI', 'हिन्दी'], ['ml-IN', 'ML', 'മലയാളം']], SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var BOX = '.note-input,[data-co-note],#qrText,#cqNotes,[data-tdb-note]', live = null;
+function lang() { var v = ''; try { v = localStorage.getItem('nx_mic') || ''; } catch (e) { } return LANG.some(function (l) { return l[0] === v; }) ? v : 'en-IN'; }
+function code() { var v = lang(); return LANG.filter(function (l) { return l[0] === v; })[0][1]; }
+function mics() {
+  document.querySelectorAll(BOX).forEach(function (b) {
+    if (b.dataset.nxm && b.nextElementSibling && b.nextElementSibling.classList.contains('nx-mic')) return; b.dataset.nxm = 1;
+    var s = document.createElement('span'); s.className = 'nx-mic';
+    s.innerHTML = '<button type="button" class="nx-micb" aria-pressed="false" aria-label="Speak the remark" title="Speak the remark">' + N.ic('mic', 19) + '</button><label title="Language you speak"><span>' + code() + '</span><select aria-label="Language you speak">' + LANG.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === lang() ? ' selected' : '') + '>' + l[2] + '</option>'; }).join('') + '</select></label>';
+    b.after(s);
+  });
+}
+function selOf(b) { var f; if (b.id) return '#' + b.id; if (b.classList.contains('note-input')) return '.note-input[data-lead-id="' + CSS.escape(b.dataset.leadId || '') + '"]'; if ((f = b.closest('[data-co-form]'))) return '[data-co-form="' + CSS.escape(f.dataset.coForm) + '"] [data-co-note]'; f = b.closest('[data-tdb]'); return f ? '[data-tdb="' + CSS.escape(f.dataset.tdb) + '"] [data-tdb-note]' : ''; }
+/* the page redraws itself while someone is talking, so the box is looked up again each time */
+function box() { if (!live) return null; if (!live.el.isConnected) { var e = live.sel && document.querySelector(live.sel); if (e) live.el = e; } return live.el.isConnected ? live.el : null; }
+function note(t, bad) { var b = live && live.el || note.b; if (!b || !b.isConnected) return; mics(); var m = b.nextElementSibling, p = m && m.querySelector('.nx-mics'); if (!m) return; if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement('small'); p.className = 'nx-mics'; p.setAttribute('role', 'status'); m.appendChild(p); } p.className = 'nx-mics' + (bad ? ' bad' : ''); p.textContent = t; }
+function mark() { document.querySelectorAll('.nx-mic').forEach(function (m) { var on = !!live && m.previousElementSibling === live.el, b = m.querySelector('.nx-micb'); m.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Stop listening' : 'Speak the remark'); }); }
+function write(t) {
+  var b = box(); if (!b) return stop(); t = t.replace(/\s+/g, ' ').trim(); var a = live.base;
+  if (t && !a.trim()) t = t.charAt(0).toUpperCase() + t.slice(1);
+  live.mine = true; b.value = a + (a && t && !/\s$/.test(a) ? ' ' : '') + t; b.dispatchEvent(new Event('input', { bubbles: true })); if (live) live.mine = false; b.scrollTop = b.scrollHeight; b.scrollLeft = b.scrollWidth;
+}
+function stop() { if (!live) return; var l = live; clearTimeout(l.quiet); note.b = l.el; try { l.r.stop(); } catch (e) { } }
+function start(b) {
+  if (live) { var same = live.el === b; stop(); if (same) return; live.r.onend = null; live = null; mark(); }
+  note.b = b; if (!SR) return note('Speaking works in Chrome and Edge. Please open the CRM there.', 1);
+  var r = new SR(), L = live = { el: b, sel: selOf(b), base: b.value, r: r, got: '' };
+  r.lang = lang(); r.interimResults = true; r.maxAlternatives = 1; r.continuous = !/Android|iPhone|iPad/i.test(navigator.userAgent);
+  var quiet = function () { clearTimeout(L.quiet); L.quiet = setTimeout(function () { if (live === L) stop(); }, 12000); };
+  r.onstart = function () { if (live !== L) return; mark(); note('Listening. Tap the mic to stop. Google turns your voice into text, and the CRM keeps only the text.'); quiet(); };
+  r.onresult = function (e) { if (live !== L) return; var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; L.got = t; write(t); mark(); quiet(); };
+  r.onerror = function (e) { L.err = { 'not-allowed': 'The microphone is blocked. Click the icon beside the web address and allow the microphone.', 'service-not-allowed': 'Speaking is switched off in this browser. Please use Chrome or Edge.', 'audio-capture': 'No microphone was found on this device.', network: 'The voice service could not be reached. Check the internet and try again.', 'language-not-supported': 'This language is not available in this browser. Please use Chrome.', 'no-speech': 'Nothing was heard. Tap the mic and try again.' }[e.error] || (e.error === 'aborted' ? '' : 'The mic stopped. Please try again.'); };
+  r.onend = function () { if (live !== L) return; clearTimeout(L.quiet); var el = box() || L.el; live = null; note.b = el; mark(); if (L.err && !L.got) note(L.err, 1); else if (L.got) { note('Read it once, then save.'); if (el.isConnected) el.focus(); } else note(''); };
+  try { r.start(); mark(); note('Starting the mic…'); } catch (e) { live = null; mark(); note('The mic did not start. Please try again.', 1); }
+}
+/* a tap must not reach the page behind: it would fold the lead or close the form */
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.nx-mic'); if (!b) return; e.stopPropagation(); if (e.target.closest('.nx-micb')) { e.preventDefault(); start(b.previousElementSibling); } }, true);
+document.addEventListener('change', function (e) { var s = e.target.closest && e.target.closest('.nx-mic select'); if (!s) return; e.stopPropagation(); try { localStorage.setItem('nx_mic', s.value); } catch (x) { } document.querySelectorAll('.nx-mic').forEach(function (m) { m.querySelector('label span').textContent = code(); m.querySelector('select').value = lang(); }); if (live) stop(); }, true);
+/* typing or saving ends the listening, so nothing is added behind the person's back */
+document.addEventListener('input', function (e) { if (live && !live.mine && e.target === live.el) stop(); }, true);
+document.addEventListener('click', function (e) { if (live && e.target.closest && e.target.closest('.note-save-btn,[data-co-save],[data-tdb-save],#cqSave,[data-co-cancel],[data-co]')) { live.r.onresult = null; stop(); } }, true);
+
+/* ================= 2. parent link ================= */
+function parentBtn() {
+  document.querySelectorAll('.lead-manage [data-sx-portal-lead]:not([data-nxp])').forEach(function (b) { b.dataset.nxp = 1; var p = document.createElement('button'); p.type = 'button'; p.className = 'um-btn nx-par'; p.dataset.nxPar = b.dataset.sxPortalLead; p.textContent = 'Parent link'; b.after(p); });
+  var ap = document.querySelector('#appTeamView .at-mbox .nx-pass:not([data-nxp])') || document.querySelector('.at-mbox .nx-pass:not([data-nxp])');
+  if (ap) { ap.dataset.nxp = 1; var box0 = ap.closest('.at-mbox'), a = (((window.nxGot || {}).getFilteredApplications || {}).rows || []).filter(function (x) { return box0.textContent.indexOf(x.id) > -1; })[0], f = box0.querySelector('.at-hacts'); if (a && a.studentId && f && !f.querySelector('.nx-par')) { var q = document.createElement('button'); q.type = 'button'; q.className = 'um-btn nx-par'; q.dataset.nxPar = a.studentId; q.dataset.nm = a.student || ''; q.textContent = 'Parent link'; f.appendChild(q); } }
+}
+var PL = null;
+function parentOpen(id, nm) {
+  var r = typeof findRowByLeadId === 'function' ? findRowByLeadId(id) : null; nm = nm || (r && r.name) || 'this student'; PL = { id: id, nm: nm, first: nm.split(' ')[0], by: r && r.counselor || '' };
+  open('Parent link for ' + nm, 'One private page where the parents can see how things are going. No password.', '<div class="skeleton" style="height:180px"></div>');
+  call('getParentLink', id).then(function (d) { if (!PL || PL.id !== id) return; PL.d = d; if (d.url && !d.stopped) parentReady(); else parentForm(); }).catch(function (e) { open('Parent link', '', '<p class="nxd-e">' + esc(msg(e)) + '</p>'); });
+}
+function fld(l, h) { return '<label class="nxd-f"><span>' + l + '</span>' + h + '</label>'; }
+function tick(n, l, s, on, lock) { return '<label class="nxd-t"><input type="checkbox" name="' + n + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + l + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span></label>'; }
+function parentForm() {
+  var d = PL.d, s = d.shows || { docs: true, fees: true };
+  open('Parent link for ' + PL.nm, 'One private page where the parents can see how things are going. No password.', '<form id="nxPf"><div class="nxd-g">' + fld('Parent’s name', '<input name="name" autofocus required maxlength="60" autocomplete="off" value="' + esc(d.name || '') + '">') + fld('Relation', '<select name="rel">' + ['Father', 'Mother', 'Guardian'].map(function (x) { return '<option' + (x === d.rel ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>') + fld('Parent’s WhatsApp number', '<input name="phone" type="tel" required inputmode="tel" autocomplete="off" value="' + esc(d.phone || '') + '">') + '</div>'
+    + '<fieldset><legend>What the parents will see</legend>' + tick('steps', 'Application and visa steps', '', true, true) + tick('docs', 'Documents still needed', '', s.docs) + tick('fees', 'Fees to pay and fees paid', '', s.fees) + '</fieldset>'
+    + '<div class="nxd-ok">' + tick('ok', esc(PL.first) + ' has agreed to share this with the parents', 'Ask the student first. The page never shows phone numbers, passport details, remarks or files.', d.url && !d.stopped) + '</div><p class="nxd-e" hidden></p><footer><button type="button" class="nx-b" data-x>Cancel</button><button class="nx-b red">' + (d.url && !d.stopped ? 'Save' : 'Create link') + '</button></footer></form>');
+  $('nxPf').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target, er = f.querySelector('.nxd-e'), no = function (t) { er.textContent = t; er.hidden = false; }, id = PL.id;
+    if (f.phone.value.replace(/\D/g, '').length < 10) return no('Please enter the full WhatsApp number.');
+    if (!f.ok.checked) return no('Please ask ' + PL.first + ' first, then tick the box.');
+    var b = f.querySelector('.red'); b.disabled = true; er.hidden = true;
+    call('saveParentLink', id, { name: f.name.value.trim(), rel: f.rel.value, phone: f.phone.value.trim(), shows: { docs: f.docs.checked, fees: f.fees.checked }, agreed: true }).then(function (d) { if (PL && PL.id === id) { PL.d = d; parentReady(); } }).catch(function (x) { b.disabled = false; no(msg(x)); });
+  };
+}
+function parentReady() {
+  var d = PL.d, t = 'Hello ' + d.name + ',\n\nThis is ' + (PL.by ? PL.by + ' from ' : '') + 'Akbar Study Abroad. You can see how ' + PL.first + '’s study abroad plan is going here, at any time:\n' + d.url + '\n\nNo password is needed. Please keep this link within the family.';
+  open('Parent link for ' + PL.nm, d.name + ', ' + String(d.rel || '').toLowerCase() + '. Works until ' + when(d.until) + '. ' + (d.opens ? 'Opened ' + d.opens + (d.opens === 1 ? ' time' : ' times') + ', last ' + ago(d.last) + '.' : 'Not opened yet.'),
+    '<div class="nxd-l"><input readonly aria-label="Parent link" value="' + esc(d.url) + '"><button type="button" class="nx-b" data-c>' + N.ic('copy', 16) + 'Copy</button><button type="button" class="nx-b" data-v>See the page</button></div>' + fld('WhatsApp message, you can change it', '<textarea rows="8">' + esc(t) + '</textarea>')
+    + '<footer><button type="button" class="nx-b nxd-stop" data-s>Stop this link</button><button type="button" class="nx-b" data-ed>Change</button><button type="button" class="nx-b red" data-w autofocus>Open WhatsApp</button></footer>');
+  var q = function (s) { return dlg.querySelector(s); };
+  q('[data-c]').onclick = function () { copy(d.url); this.lastChild.textContent = 'Copied'; }; q('[data-v]').onclick = function () { window.open(d.url, '_blank', 'noopener'); }; q('[data-ed]').onclick = parentForm;
+  q('[data-w]').onclick = function () { if (whatsapp(d.phone, q('textarea').value)) dlg.close(); };
+  q('[data-s]').onclick = function () { var b = this; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, stop it'; return; } b.disabled = true; call('stopParentLink', PL.id).then(function () { dlg.close(); say('The parent link is off'); }).catch(function (e) { b.disabled = false; say(msg(e), 1); }); };
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nx-par]'); if (!b) return; e.preventDefault(); e.stopPropagation(); parentOpen(b.dataset.nxPar, b.dataset.nm); }, true);
+
+/* ================= 3. Google review request ================= */
+var RV = null, RVat = 0, RVe = '', asked0 = {}, hostR = null;
+function reviews(force) { if (!force && RV && Date.now() - RVat < 6e4) return Promise.resolve(RV); return call('getReviewList').then(function (d) { RV = d; RVat = Date.now(); RVe = ''; return d; }); }
+function due() { return RV.rows.filter(function (r) { return !r.askedAt; }).sort(function (a, b) { return a.approvedOn < b.approvedOn ? 1 : -1; }); }
+function rvHtml() {
+  var d = due(), a = RV.rows.filter(function (r) { return r.askedAt; }).sort(function (x, y) { return x.askedAt < y.askedAt ? 1 : -1; }), got = a.filter(function (r) { return r.done; }).length;
+  var br = RV.rows.concat(RV.links.map(function (l) { return { branch: l.branch }; })).reduce(function (s, r) { if (s.indexOf(r.branch) < 0) s.push(r.branch); return s; }, []).length > 1;
+  return '<div class="nx-rv"><section class="nx-card np"><header><h2>Got the visa, not asked yet</h2><small>newest first</small></header>' + (d.length ? d.map(function (r) { return '<div class="nx-rr"><span class="nx-rs">' + N.ic('star', 18) + '</span><b>' + esc(r.name) + '<small>' + esc([r.country, r.university].filter(Boolean).join(', ')) + '</small></b><span>Visa approved ' + ago(r.approvedOn) + '<small>' + esc([r.counsellor, br ? r.branch : ''].filter(Boolean).join(', ')) + '</small></span><button type="button" class="nx-b red" data-rv-ask="' + esc(r.id) + '">Ask</button></div>'; }).join('') : '<p class="nx-rn">Everyone with a visa has been asked.</p>') + '</section>'
+    + '<div><section class="nx-card np"><header><h2>Already asked</h2><small>' + got + ' of ' + a.length + ' left a review</small></header>' + (a.length ? a.map(function (r) { return '<label class="nx-rd"><input type="checkbox" data-rv-done="' + esc(r.id) + '"' + (r.done ? ' checked' : '') + '><b>' + esc(r.name) + '<small>Asked ' + ago(r.askedAt) + (r.askedBy ? ' by ' + esc(r.askedBy) : '') + '</small></b><span>' + (r.done ? 'Reviewed' : 'Waiting') + '</span></label>'; }).join('') + '<p class="nx-rn">Google does not tell us who wrote a review. Tick the name when you see it.</p>' : '<p class="nx-rn">Nobody yet.</p>') + '</section>'
+    + (RV.canEdit ? '<section class="nx-card np"><header><h2>Google review link</h2><small>one for each branch</small></header><form id="nxRl">' + RV.links.map(function (l, i) { return '<label class="nxd-f"><span>' + esc(l.branch) + '</span><input name="l' + i + '" type="url" placeholder="https://g.page/r/…/review" value="' + esc(l.url) + '"></label>'; }).join('') + '<button class="nx-b">Save links</button></form></section>' : '') + '<p class="nx-rn">Ask every student in the same way, and never offer a gift for a review. Google can remove reviews for that.</p></div></div>';
+}
+function rvDraw() {
+  if (!hostR || !hostR.isConnected) return; var ti = hostR.closest('#nxHub') ? '<h1 class="nx-h">' + (RV ? (due().length ? due().length + (due().length === 1 ? ' student' : ' students') + ' can be asked for a review' : 'Google reviews') : 'Google reviews') + '</h1>' : '';
+  hostR.innerHTML = ti + (RVe ? '<p class="nx-rn">' + esc(RVe) + '</p>' : RV ? rvHtml() : '<div class="skeleton" style="height:260px"></div>');
+  var f = hostR.querySelector('#nxRl'); if (f) f.onsubmit = function (e) { e.preventDefault(); var b = f.querySelector('button'); b.disabled = true; call('saveReviewLinks', RV.links.map(function (l, i) { return { branch: l.branch, url: f['l' + i].value.trim() }; })).then(function (l) { RV.links = l; b.disabled = false; say('Review links saved'); }).catch(function (x) { b.disabled = false; say(msg(x), 1); }); };
+}
+function rvLoad() { return reviews().then(rvDraw).catch(function (e) { RVe = msg(e); rvDraw(); }); }
+window.nxHubs = window.nxHubs || {}; window.nxHubs.reviews = function (page) { var h = page.querySelector('.nx-rvh'); if (h) return; page.innerHTML = '<div class="nx-rvh"></div>'; hostR = page.firstChild; rvDraw(); rvLoad(); };
+function ask(id) {
+  var go = function () {
+    var r = RV.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return; var l = (RV.links.filter(function (x) { return x.branch === r.branch; })[0] || {}).url || '', first = r.name.split(' ')[0];
+    var c = { 'United Kingdom': 'the UK', 'United States': 'the US' }[r.country] || r.country, t = 'Hi ' + first + ',\n\nCongratulations on your visa' + (c ? ' for ' + c : '') + '. We are glad we could be part of it.\n\nIf you have a minute, please tell other students how it went with us on Google:\n' + l + '\n\nThank you,\nAkbar Study Abroad' + (r.branch ? ', ' + r.branch : '');
+    open('Ask ' + r.name + ' for a Google review', 'Visa approved ' + ago(r.approvedOn) + '. ' + r.phone, (l ? fld('WhatsApp message, you can change it', '<textarea rows="11">' + esc(t) + '</textarea>') : '<p class="nxd-e">The Google review link for ' + esc(r.branch) + ' is not added yet. ' + (RV.canEdit ? 'Add it on the Google reviews page.' : 'Please ask your manager to add it.') + '</p>') + '<footer><button type="button" class="nx-b" data-x>Later</button>' + (l ? '<button type="button" class="nx-b red" data-w autofocus>Open WhatsApp</button>' : '') + '</footer>');
+    var w = dlg.querySelector('[data-w]'); if (w) w.onclick = function () { if (!whatsapp(r.phone, dlg.querySelector('textarea').value)) return; dlg.close(); mark1(r, true); };
+  };
+  if (RV) go(); else reviews().then(go).catch(function (e) { say(msg(e), 1); });
+}
+function mark1(r, on) { var o = [r.askedAt, r.askedBy]; r.askedAt = on ? new Date().toISOString() : ''; r.askedBy = on ? 'you' : ''; rvDraw(); strip(); call('markReviewAsked', r.id, on).catch(function (e) { r.askedAt = o[0]; r.askedBy = o[1]; rvDraw(); say(msg(e), 1); }); if (on) undo(r); }
+/* one small card at the bottom: used for "just approved" and for "marked as asked" */
+var card = document.createElement('div'); card.id = 'nxCard'; card.setAttribute('role', 'status'); card.hidden = true; document.body.appendChild(card); var ct = 0;
+function pop(h, ms) { card.innerHTML = h; card.hidden = false; clearTimeout(ct); if (ms) ct = setTimeout(function () { card.hidden = true; }, ms); }
+function undo(r) { pop('<p><b>' + esc(r.name) + ' is marked as asked</b></p><div><button type="button" class="nx-b sm" data-rv-un="' + esc(r.id) + '">I did not send it</button></div>', 9000); }
+function approved(id) { if (asked0[id]) return; reviews(true).then(function () { var r = RV.rows.filter(function (x) { return x.id === id && !x.askedAt; })[0]; rvDraw(); strip(); if (!r) return; asked0[id] = 1; pop('<p><b>' + esc(r.name) + ' got the visa</b>Ask for a Google review while the news is fresh?</p><div><button type="button" class="nx-b sm" data-rv-x>Later</button><button type="button" class="nx-b sm red" data-rv-ask="' + esc(id) + '">Ask now</button></div>'); }).catch(function () { }); }
+document.addEventListener('click', function (e) {
+  var t = e.target, b; if (!t.closest) return;
+  if ((b = t.closest('[data-rv-ask]'))) { card.hidden = true; ask(b.dataset.rvAsk); }
+  else if (t.closest('[data-rv-x]')) card.hidden = true;
+  else if ((b = t.closest('[data-rv-un]'))) { card.hidden = true; var r = RV.rows.filter(function (x) { return x.id === b.dataset.rvUn; })[0]; if (r) mark1(r, false); }
+  else if (t.closest('[data-rv-list]')) { if (N.has && N.has('Students', 'Google reviews')) return N.jump('Students', 'Google reviews'); open('Google reviews', 'Students who got their visa', '<div class="nx-rvh"></div>'); hostR = dlg.querySelector('.nx-rvh'); rvDraw(); rvLoad(); }
+});
+document.addEventListener('change', function (e) { var b = e.target.closest && e.target.closest('[data-rv-done]'); if (!b) return; var r = RV.rows.filter(function (x) { return x.id === b.dataset.rvDone; })[0], on = b.checked; r.done = on; rvDraw(); call('markReviewDone', r.id, on).catch(function (x) { r.done = !on; rvDraw(); say(msg(x), 1); }); });
+/* a line on the visa desk, only when somebody is waiting */
+function strip() { var v = $('visaView'), f = v && v.querySelector('.sx-tabs,.at-tabs'); if (!v || !v.offsetHeight || !f) return; var o = v.querySelector('.nx-rvs'), n = RV && N.tabText('visaView') === 'cases' ? due().length : 0; if (!n) { if (o) o.remove(); return; } var h = N.ic('star', 18) + '<span><b>' + n + (n === 1 ? ' student' : ' students') + '</b> got the visa and can be asked for a Google review</span><button type="button" class="nx-b sm" data-rv-list>Open the list</button>'; if (!o) { o = document.createElement('div'); o.className = 'nx-rvs'; f.after(o); } if (o.dataset.n !== String(n)) { o.dataset.n = n; o.innerHTML = h; } }
+var v0 = window.nxOn.visaView, asking = 0; window.nxOn.visaView = function (el, tab) { if (v0) v0(el, tab); if (RV) strip(); else if (!asking) { asking = 1; reviews().then(strip).catch(function () { }); } };
+/* the stage was changed to Approved: only after the server has said yes */
+try {
+  var R0 = google.script.run, wrap = function (s) { return new Proxy({}, { get: function (_, k) {
+    if (typeof k !== 'string') return undefined;
+    if (k === 'withSuccessHandler') return function (h) { return wrap(Object.assign({}, s, { s: h })); }; if (k === 'withFailureHandler') return function (h) { return wrap(Object.assign({}, s, { f: h })); }; if (k === 'withUserObject') return function (u) { return wrap(Object.assign({}, s, { u: u, hu: 1 })); };
+    return function () { var a = [].slice.call(arguments), r = R0, id = k === 'setVisaStage' && a[2] === 'Approved' ? a[1] : k === 'saveVisaCase' && a[1] && a[1].stage === 'Approved' ? a[1].id : ''; if (id) r = r.withSuccessHandler(function (v, u) { if (s.s) s.s(v, u); setTimeout(function () { approved(id); }, 700); }); else if (s.s) r = r.withSuccessHandler(s.s); if (s.f) r = r.withFailureHandler(s.f); if (s.hu) r = r.withUserObject(s.u); return r[k].apply(r, a); };
+  } }); }; google.script.run = wrap({});
+} catch (e) { console.error('review question is off', e); }
+
+/* ---------- keep the buttons in place when the page redraws ---------- */
+var q = 0; function put() { q = 0; try { mics(); parentBtn(); if (live) { box(); mark(); } } catch (e) { console.error('additions skipped', e); } }
+new MutationObserver(function () { if (!q) q = requestAnimationFrame(put); }).observe(document.body, { childList: true, subtree: true }); put();
 })();

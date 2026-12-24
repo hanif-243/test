@@ -23,7 +23,7 @@
   try { sessionStorage.setItem('ak_mc_shown_' + ('demo-' + who).slice(-12), '1'); } catch (e) { }
   shim.setItem('akbar_missed_snooze', JSON.stringify({ until: Date.now() + 864e5, count: 9999 })); [0, 1].forEach(function (n) { [Date.now(), Date.now() + 198e5].forEach(function (t) { shim.setItem('pb_notice_' + new Date(t + n * 864e5).toISOString().slice(0, 10), '1'); }); });
   W.AK_TEST = { who: who, roles: ROLES }; W.AK_DEMO = null; document.documentElement.classList.add('ak-test');
-  document.write('<script src="demo/' + who + '.js?v=d4d470190f"><\/script>');
+  document.write('<script src="demo/' + who + '.js?v=d94fa503cd"><\/script>');
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p2 = function (n) { return ('0' + n).slice(-2); };
   var clone = function (v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
   var stampOf = function (t) { var x = new Date(t), H = x.getUTCHours(); return p2(x.getUTCDate()) + ' ' + MON[x.getUTCMonth()] + ' ' + x.getUTCFullYear() + ', ' + p2(H % 12 || 12) + ':' + p2(x.getUTCMinutes()) + ' ' + (H < 12 ? 'AM' : 'PM') + ' — '; };
@@ -75,6 +75,26 @@
   L.getTeamHub = function () { var v = clone(D().fx.getTeamHub); if (v && v.attendance && v.attendance.today) { v.attendance.today = day(v.attendance.today); v.attendance.summary.presentToday = v.attendance.today.length - 1; v.attendance.summary.onLeaveToday = 1; } return v; };
   L.getAttendance = function () { var v = clone(D().fx.getAttendance); if (v && v.todayStatus) v.todayStatus = day(v.todayStatus); return v; };
   L.getMyLeadView = function () { return null; };
+  /* parent link: kept in this browser only, so the parent page can be opened in another tab */
+  function akKey(id) { var out = '', s, n; for (n = 1; n < 4; n++) { var a = 0xdeadbeef ^ n, b = 0x41c6ce57 ^ n; for (s = 0; s < id.length; s++) { a = Math.imul(a ^ id.charCodeAt(s), 2654435761); b = Math.imul(b ^ id.charCodeAt(s), 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); out += (a >>> 0).toString(36); } return 'demo-' + out; }
+  var pk = function (id) { return 'parent:' + akKey(id); }, pUrl = function (id) { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'parent/#' + akKey(id); }, pGet = function (id) { try { return JSON.parse(shim.getItem(pk(id)) || 'null'); } catch (e) { return null; } };
+  L.getParentLink = function (t, id) { var p = pGet(id); return p ? Object.assign(p, { url: pUrl(id) }) : {}; };
+  L.saveParentLink = function (t, id, d) { if (!d.agreed) throw new Error('The student has to agree first.'); var o = pGet(id) || {}, p = { name: d.name, rel: d.rel, phone: d.phone, shows: d.shows, opens: o.stopped ? 0 : o.opens || 0, last: o.last || '', until: new Date(Date.now() + 180 * 864e5).toISOString() }; shim.setItem(pk(id), JSON.stringify(p)); return Object.assign(p, { url: pUrl(id) }); };
+  L.stopParentLink = function (t, id) { var p = pGet(id); if (p) { p.stopped = true; shim.setItem(pk(id), JSON.stringify(p)); } return { ok: true }; };
+  /* Google reviews: students with an approved visa. Agents' own students are left out, their agent speaks to them. */
+  var RVS = null, RVL = null, cases = function () { return (D().fx.getVisaDesk || {}).cases || []; };
+  function rvs() {
+    if (!RVS) { var now = Date.now(), dd = function (n) { return new Date(now - n * 864e5).toISOString(); }, own = rows().filter(function (r) { return r.counselor; }), step = Math.max(2, Math.floor(own.length / 9)), U = { 'United Kingdom': 'University of Leeds', Ireland: 'Trinity College Dublin', Canada: 'University of Waterloo', Australia: 'Monash University', Germany: 'TU Munich', 'United States': 'Arizona State University' };
+      RVS = own.filter(function (r, i) { return i % step === 1; }).slice(0, 9).map(function (r, i) { var a = i > 4; return { id: 'RV-' + r.leadId, name: r.name, phone: r.phone, country: r.country || 'United Kingdom', university: U[r.country || 'United Kingdom'] || '', branch: r.branch, counsellor: r.counselor, approvedOn: dd(i * 3 + 1), askedAt: a ? dd(i * 2 - 6) : '', askedBy: a ? r.counselor : '', done: i === 6 || i === 8 }; }); }
+    cases().forEach(function (c) { if (c.stage !== 'Approved' || c.source === 'B2B agent' || !(c.akNew || !rows().length) || RVS.some(function (r) { return r.id === c.id; })) return; RVS.unshift({ id: c.id, name: c.student, phone: c.phone, country: c.country, university: c.university, branch: c.branch, counsellor: c.counsellor, approvedOn: c.akNew ? new Date().toISOString() : c.decisionDate || new Date().toISOString(), askedAt: '', askedBy: '', done: false }); });
+    return RVS;
+  }
+  L.getReviewList = function () { var a = D().auth || {}, all = ['Mumbai', 'Delhi', 'Kochi', 'Calicut']; RVL = RVL || all.map(function (b) { return { branch: b, url: 'https://g.page/r/example-' + b.toLowerCase() + '/review' }; }); var r = rvs(), mine = who === 'riya' || who === 'sneha' ? ['Mumbai'] : all; return { rows: r, canEdit: who === 'owner' || who === 'riya', links: RVL.filter(function (l) { return mine.indexOf(l.branch) > -1; }) }; };
+  L.markReviewAsked = function (t, id, on) { rvs().forEach(function (r) { if (r.id === id) { r.askedAt = on ? new Date().toISOString() : ''; r.askedBy = on ? D().name : ''; } }); return { ok: true }; };
+  L.markReviewDone = function (t, id, on) { rvs().forEach(function (r) { if (r.id === id) r.done = !!on; }); return { ok: true }; };
+  L.saveReviewLinks = function (t, l) { l.forEach(function (x) { if (x.url && !/^https:\/\/(g\.page|maps\.app\.goo\.gl|search\.google\.com|www\.google\.com|share\.google)\//.test(x.url)) throw new Error('The ' + x.branch + ' link is not a Google link.'); }); l.forEach(function (x) { RVL.forEach(function (y) { if (y.branch === x.branch) y.url = x.url; }); }); return L.getReviewList().links; };
+  L.setVisaStage = function (t, id, s) { cases().forEach(function (c) { if (c.id === id) { c.akNew = s === 'Approved' && c.stage !== s; c.stage = s; c.stageAt = new Date().toISOString(); if (s === 'Approved') c.decisionDate = c.stageAt.slice(0, 10); } }); return { ok: true }; };
+  L.saveVisaCase = function (t, p) { cases().forEach(function (c) { if (p.id && c.id === p.id) { if (p.stage === 'Approved' && c.stage !== 'Approved') c.akNew = true; Object.assign(c, p); } }); return { ok: true, id: p.id || 'B2BVISA-0' }; };
   function answer(fn, a) {
     if (L[fn]) return clone(L[fn].apply(null, a));
     var v = D().fx[fn]; if (v !== undefined) return clone(v);
@@ -32969,11 +32989,11 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 .vc-i b { display: block; font-size: 13px; font-weight: 600; } .vc-i span { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
 .vc-i.fx { opacity: .6; } .vc-i.fx b { text-decoration: line-through; }
 </style>
-<link rel="stylesheet" href="layer.css?v=d4d470190f"><style>#akTest{position:fixed;left:12px;bottom:12px;z-index:900;width:188px;box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#FFC45C;color:#141A2B;font:500 12px/1.3 'IBM Plex Sans',sans-serif;display:grid;gap:4px}
+<link rel="stylesheet" href="layer.css?v=d94fa503cd"><style>#akTest{position:fixed;left:12px;bottom:12px;z-index:900;width:188px;box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#FFC45C;color:#141A2B;font:500 12px/1.3 'IBM Plex Sans',sans-serif;display:grid;gap:4px}
 #akTest select{height:28px;border:1px solid rgba(20,26,43,.25);border-radius:7px;background:#fff;color:#141A2B;font:500 13px/1 'IBM Plex Sans',sans-serif;padding:0 6px;width:100%}
 html.ak-test #nxSide{padding-bottom:88px}
 @media(max-width:900px){#akTest{left:auto;right:12px;bottom:76px;width:auto;grid-auto-flow:column;align-items:center;gap:8px;padding:5px 6px 5px 10px}#akTest select{width:auto}}
 @media print{#akTest{display:none}}
-</style><script src="layer.js?v=d4d470190f"></script>
+</style><script src="layer.js?v=d94fa503cd"></script>
 </body>
 </html>

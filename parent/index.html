@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Akbar Study Abroad</title>
+<link rel="icon" href="../portal/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12172B;--ink:#141A2B;--mute:#5B6478;--line:#E4E7ED;--red:#D9202E;--bg:#F5F6F8;--ok:#147A47}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 'IBM Plex Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.hero{background:var(--navy) center/cover;color:#fff;position:relative;min-height:440px;display:flex;flex-direction:column}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,18,36,.72),rgba(14,18,36,.18) 38%,rgba(14,18,36,.9))}.hero>*{position:relative}
+.hero.plain:before{display:none}.w{width:min(1040px,100%);margin:0 auto;padding-left:20px;padding-right:20px}
+.top{padding-top:20px}.top img{height:44px;display:block}.say{margin-top:auto;padding-bottom:104px}
+h1{font:400 clamp(36px,8.5vw,60px)/1.06 'Instrument Serif',serif;margin:0;max-width:15em;text-wrap:balance}.say p{margin:12px 0 0;font-size:18px;color:#E3E7F2;max-width:34em}
+.grid{display:grid;gap:16px;margin-top:-72px;position:relative;padding-bottom:40px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px}h2{font-size:18px;font-weight:600;margin:0 0 14px}
+.now{border:0;box-shadow:0 18px 40px -28px rgba(18,23,43,.6)}.now p{margin:0}.now ul{list-style:none;margin:0;padding:0}.now li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.now li:first-child{border-top:0;padding-top:0}.now li:last-child{padding-bottom:0}.now li i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+.done0{display:flex;gap:12px;align-items:center}.done0 svg{color:var(--ok);flex:none}
+ol{list-style:none;margin:0;padding:0}ol li{position:relative;padding:0 0 22px 44px;color:var(--mute)}ol li:last-child{padding-bottom:0}
+ol li:before{content:'';position:absolute;left:12px;top:26px;bottom:-2px;width:2px;background:var(--line)}ol li:last-child:before{display:none}
+ol .d{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid #C5CBD8;background:#fff;display:grid;place-items:center}
+ol b{display:block;font-weight:500}ol small{display:block;font-size:15px;line-height:1.5}ol .ok{color:var(--ink)}ol .ok .d{background:var(--navy);border-color:var(--navy);color:#fff}ol .ok:before{background:var(--navy)}
+ol .cur{color:var(--ink)}ol .cur b{font-weight:600}ol .cur .d{border:0;background:var(--red);color:#fff}
+.fee{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.fee:first-of-type{border-top:0;padding-top:0}.fee:last-of-type{padding-bottom:0}.fee b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.fee small{display:block;font-size:15px;color:var(--mute)}.fee .late{color:#C41C29}.fee .paid{color:var(--ok)}
+.help p{margin:0 0 16px;color:var(--mute)}.bt{display:flex;gap:10px}.bt a{flex:1;min-height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:500;border:1px solid var(--line);color:var(--ink);background:#fff}.bt a.r{background:var(--red);border-color:var(--red);color:#fff}a:focus-visible{outline:3px solid #2B5FB8;outline-offset:2px}
+.foot{font-size:15px;color:var(--mute);padding-bottom:56px}.foot p{margin:0 0 6px}
+.test{background:#FFC45C;color:var(--ink);font-size:14px;text-align:center;padding:8px 16px}
+.off{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:var(--navy);color:#fff}.off img{height:52px;margin-bottom:28px}.off h1{font-size:38px}.off p{color:#C9CFDF;max-width:26em}
+@media(min-width:860px){.w{padding-left:32px;padding-right:32px}.top{padding-top:28px}.hero{min-height:480px}.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:20px}.side{display:grid;gap:20px}.c{padding:28px}}
+@media(max-width:859px){.side{display:contents}.now{order:-1}}
+@media print{.bt,.test{display:none}}
+</style>
+</head>
+<body><main id="m" aria-live="polite"></main>
+<script src="data.js"></script>
+<script>
+(function () {
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var day = function (s) { return new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }); }, inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>', PLANE = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12c0-1-1-1.700-2-1.700h-4.500L9 3H7l2.500 7.300H5.500L4 8H2.500l1 4-1 4H4l1.500-2.300h4L7 21h2l5.500-7.300H19c1 0 2-.7 2-1.700z"/></svg>';
+var THE = { 'United Kingdom': 'the United Kingdom', 'United States': 'the United States', Netherlands: 'the Netherlands' }, PIC = { 'United Kingdom': 'uk', Ireland: 'ireland', Canada: 'canada', Australia: 'australia', 'United States': 'usa' };
+/* step name, headline, what is happening, what comes next */
+var S = [
+  ['Choosing the course', '{n} is choosing where to study', 'The counsellor is comparing courses, fees and universities with {n}.'],
+  ['Getting documents ready', '{n} is getting the documents ready', 'The university needs these papers before the application can go.'],
+  ['Application sent', '{n}’s application has been sent', 'The university is reading it now.'],
+  ['Offer from the university', '{n} has an offer', 'The next step is to accept the offer and pay the deposit.'],
+  ['Deposit paid', '{n}’s place is booked', 'The next step is to prepare the visa papers.'],
+  ['Visa applied', '{n}’s visa is being decided', 'The visa office is checking the papers.'],
+  ['Visa approved', '{n}’s visa is approved', 'Now it is time to plan the flight and a place to stay.']
+];
+function off(t, p) { document.getElementById('m').innerHTML = '<div class="off"><img src="../portal/logo.png" alt="Akbar Study Abroad"><h1>' + t + '</h1><p>' + p + '</p></div>'; }
+function draw(d) {
+  var f = function (t) { return t.replace(/\{n\}/g, esc(d.first)); }, s = S[d.step], to = d.country ? (THE[d.country] || d.country) : '', pic = PIC[d.country];
+  var plan = [d.course, d.university].filter(Boolean).join(', ');
+  var docs = !d.docs ? '' : '<section class="c now"><h2>' + (d.docs.length ? 'Still needed from you' : 'Nothing is needed today') + '</h2>' + (d.docs.length ? '<ul>' + d.docs.map(function (x) { return '<li><i></i>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="done0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16 9.500"/></svg><p>When a paper is needed, you will see it here.</p></div>') + '</section>';
+  var fee = !d.fees || !d.fees.length ? '' : '<section class="c"><h2>Fees</h2>' + d.fees.map(function (x) { var late = !x.paid && Date.parse(x.due) < Date.now() - 864e5; return '<div class="fee"><span>' + esc(x.what) + '<small class="' + (x.paid ? 'paid' : late ? 'late' : '') + '">' + (x.paid ? 'Paid on ' + day(x.paid) : (late ? 'Was due on ' : 'Pay by ') + day(x.due)) + '</small></span><b>' + inr(x.amount) + '</b></div>'; }).join('') + '</section>';
+  document.getElementById('m').innerHTML = (d.test ? '<div class="test">Test page. The student and the numbers are made up.</div>' : '')
+    + '<header class="hero' + (pic ? '' : ' plain') + '"' + (pic ? ' style="background-image:url(../img/lead/' + pic + '.webp)"' : '') + '><div class="w top"><img src="../portal/logo.png" alt="Akbar Study Abroad"></div><div class="w say"><h1>' + f(s[1]) + '</h1><p>' + f(s[2]) + '</p></div></header>'
+    + '<div class="w grid"><section class="c"><h2>The journey' + (to ? ' to ' + esc(to) : '') + '</h2><ol>' + S.map(function (x, i) { var ok = i < d.step || (i === d.step && i === 6), cur = i === d.step && !ok; return '<li class="' + (ok ? 'ok' : cur ? 'cur' : '') + '"' + (cur ? ' aria-current="step"' : '') + '><span class="d">' + (ok ? TICK : cur ? PLANE : '') + '</span><b>' + x[0] + '</b>' + (ok || cur ? '<small>' + (cur ? 'Now' + (d.at && d.at[i] ? ', since ' + day(d.at[i]) : '') : d.at && d.at[i] ? day(d.at[i]) : 'Done') + '</small>' : '') + '</li>'; }).join('') + '</ol></section>'
+    + '<div class="side">' + docs + fee + '<section class="c help"><h2>Any question?</h2><p>' + (d.counsellor ? esc(d.counsellor) + ' is ' + esc(d.first) + '’s counsellor' + (d.branch ? ' at our ' + esc(d.branch) + ' office' : '') + '.' : 'Our ' + esc(d.branch || '') + ' office will help you.') + '</p><div class="bt"><a class="r" href="tel:' + esc(d.phone) + '">Call</a><a href="https://wa.me/' + esc(String(d.phone).replace(/\D/g, '')) + '">WhatsApp</a></div></section></div></div>'
+    + '<footer class="w foot">' + (plan ? '<p>' + esc(plan) + (d.intake ? ', starting ' + esc(d.intake) : '') + '</p>' : '') + '<p>Last updated on ' + day(d.updated) + '. Please keep this link within the family.</p></footer>';
+  document.title = d.first + '’s study abroad journey';
+}
+/* the key sits after the # so it is never sent to a web server or written in its records */
+var key = location.hash.slice(1); addEventListener('hashchange', function () { location.reload(); });
+if (!/^[\w-]{16,64}$/.test(key)) return off('This link is not complete', 'Please open the full link from the WhatsApp message, or ask the counsellor to send it again.');
+window.AKParent.load(key).then(draw).catch(function (e) { if (e && e.off) off('This link has been switched off', 'Please ask the counsellor for a new one.'); else off('The page did not open', 'Please check the internet and try again.'); });
+})();
+</script></body></html>
