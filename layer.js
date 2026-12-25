@@ -444,13 +444,13 @@ document.addEventListener('click', function (e) { if (live && e.target.closest &
 function parentBtn() {
   document.querySelectorAll('.lead-manage [data-sx-portal-lead]:not([data-nxp])').forEach(function (b) { b.dataset.nxp = 1; var p = document.createElement('button'); p.type = 'button'; p.className = 'um-btn nx-par'; p.dataset.nxPar = b.dataset.sxPortalLead; p.textContent = 'Parent link'; b.after(p); });
   var ap = document.querySelector('#appTeamView .at-mbox .nx-pass:not([data-nxp])') || document.querySelector('.at-mbox .nx-pass:not([data-nxp])');
-  if (ap) { ap.dataset.nxp = 1; var box0 = ap.closest('.at-mbox'), a = (((window.nxGot || {}).getFilteredApplications || {}).rows || []).filter(function (x) { return box0.textContent.indexOf(x.id) > -1; })[0], f = box0.querySelector('.at-hacts'); if (a && a.studentId && f && !f.querySelector('.nx-par')) { var q = document.createElement('button'); q.type = 'button'; q.className = 'um-btn nx-par'; q.dataset.nxPar = a.studentId; q.dataset.nm = a.student || ''; q.textContent = 'Parent link'; f.appendChild(q); } }
+  if (ap) { ap.dataset.nxp = 1; var box0 = ap.closest('.at-mbox'), a = (((window.nxGot || {}).getFilteredApplications || {}).rows || []).filter(function (x) { return box0.textContent.indexOf(x.id) > -1; })[0], f = box0.querySelector('.at-hacts'); if (a && a.studentId && f && !f.querySelector('.nx-par')) { var q = document.createElement('button'); q.type = 'button'; q.className = 'um-btn nx-par'; q.dataset.nxPar = a.studentId; q.dataset.nm = a.student || ''; q.dataset.app = a.id; q.textContent = 'Parent link'; f.appendChild(q); } }
 }
 var PL = null;
-function parentOpen(id, nm) {
-  var r = typeof findRowByLeadId === 'function' ? findRowByLeadId(id) : null; nm = nm || (r && r.name) || 'this student'; PL = { id: id, nm: nm, first: nm.split(' ')[0], by: r && r.counselor || '' };
+function parentOpen(id, nm, app) {
+  var r = !app && typeof findRowByLeadId === 'function' ? findRowByLeadId(id) : null; nm = nm || (r && r.name) || 'this student'; PL = { id: id, nm: nm, first: nm.split(' ')[0], by: r && r.counselor || '', ref: app ? { appId: app, leadId: id } : { leadId: id, branch: r && r.branch || '' } };
   open('Parent link for ' + nm, 'One private page where the parents can see how things are going. No password.', '<div class="skeleton" style="height:180px"></div>');
-  call('getParentLink', id).then(function (d) { if (!PL || PL.id !== id) return; PL.d = d; if (d.url && !d.stopped) parentReady(); else parentForm(); }).catch(function (e) { open('Parent link', '', '<p class="nxd-e">' + esc(msg(e)) + '</p>'); });
+  call('getParentLink', PL.ref).then(function (d) { if (!PL || PL.id !== id) return; PL.d = d; if (d.url && !d.stopped) parentReady(); else parentForm(); }).catch(function (e) { open('Parent link', '', '<p class="nxd-e">' + esc(msg(e)) + '</p>'); });
 }
 function fld(l, h) { return '<label class="nxd-f"><span>' + l + '</span>' + h + '</label>'; }
 function tick(n, l, s, on, lock) { return '<label class="nxd-t"><input type="checkbox" name="' + n + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + l + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span></label>'; }
@@ -464,20 +464,20 @@ function parentForm() {
     if (f.phone.value.replace(/\D/g, '').length < 10) return no('Please enter the full WhatsApp number.');
     if (!f.ok.checked) return no('Please ask ' + PL.first + ' first, then tick the box.');
     var b = f.querySelector('.red'); b.disabled = true; er.hidden = true;
-    call('saveParentLink', id, { name: f.name.value.trim(), rel: f.rel.value, phone: f.phone.value.trim(), shows: { docs: f.docs.checked, fees: f.fees.checked }, agreed: true }).then(function (d) { if (PL && PL.id === id) { PL.d = d; parentReady(); } }).catch(function (x) { b.disabled = false; no(msg(x)); });
+    call('saveParentLink', PL.ref, { name: f.name.value.trim(), rel: f.rel.value, phone: f.phone.value.trim(), shows: { docs: f.docs.checked, fees: f.fees.checked }, agreed: true }).then(function (d) { if (PL && PL.id === id) { PL.d = d; parentReady(); } }).catch(function (x) { b.disabled = false; no(msg(x)); });
   };
 }
 function parentReady() {
   var d = PL.d, t = 'Hello ' + d.name + ',\n\nThis is ' + (PL.by ? PL.by + ' from ' : '') + 'Akbar Study Abroad. You can see how ' + PL.first + '’s study abroad plan is going here, at any time:\n' + d.url + '\n\nNo password is needed. Please keep this link within the family.';
   open('Parent link for ' + PL.nm, d.name + ', ' + String(d.rel || '').toLowerCase() + '. Works until ' + when(d.until) + '. ' + (d.opens ? 'Opened ' + d.opens + (d.opens === 1 ? ' time' : ' times') + ', last ' + ago(d.last) + '.' : 'Not opened yet.'),
-    '<div class="nxd-l"><input readonly aria-label="Parent link" value="' + esc(d.url) + '"><button type="button" class="nx-b" data-c>' + N.ic('copy', 16) + 'Copy</button><button type="button" class="nx-b" data-v>See the page</button></div>' + fld('WhatsApp message, you can change it', '<textarea rows="8">' + esc(t) + '</textarea>')
+    '<div class="nxd-l"><input readonly aria-label="Parent link" value="' + esc(d.url) + '"><button type="button" class="nx-b" data-c>' + N.ic('copy', 16) + 'Copy</button><button type="button" class="nx-b" data-v>See the page</button></div>' + (d.about ? '<p class="nx-rn">' + esc(d.about) + '</p>' : '') + fld('WhatsApp message, you can change it', '<textarea rows="8">' + esc(t) + '</textarea>')
     + '<footer><button type="button" class="nx-b nxd-stop" data-s>Stop this link</button><button type="button" class="nx-b" data-ed>Change</button><button type="button" class="nx-b red" data-w autofocus>Open WhatsApp</button></footer>');
   var q = function (s) { return dlg.querySelector(s); };
-  q('[data-c]').onclick = function () { copy(d.url); this.lastChild.textContent = 'Copied'; }; q('[data-v]').onclick = function () { window.open(d.url, '_blank', 'noopener'); }; q('[data-ed]').onclick = parentForm;
+  q('[data-c]').onclick = function () { copy(d.url); this.lastChild.textContent = 'Copied'; }; q('[data-v]').onclick = function () { window.open(d.url.replace('#', '?staff=1#'), '_blank', 'noopener'); }; q('[data-ed]').onclick = parentForm;
   q('[data-w]').onclick = function () { if (whatsapp(d.phone, q('textarea').value)) dlg.close(); };
-  q('[data-s]').onclick = function () { var b = this; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, stop it'; return; } b.disabled = true; call('stopParentLink', PL.id).then(function () { dlg.close(); say('The parent link is off'); }).catch(function (e) { b.disabled = false; say(msg(e), 1); }); };
+  q('[data-s]').onclick = function () { var b = this; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, stop it'; return; } b.disabled = true; call('stopParentLink', PL.ref).then(function () { dlg.close(); say('The parent link is off'); }).catch(function (e) { b.disabled = false; say(msg(e), 1); }); };
 }
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nx-par]'); if (!b) return; e.preventDefault(); e.stopPropagation(); parentOpen(b.dataset.nxPar, b.dataset.nm); }, true);
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nx-par]'); if (!b) return; e.preventDefault(); e.stopPropagation(); parentOpen(b.dataset.nxPar, b.dataset.nm, b.dataset.app); }, true);
 
 /* ================= 3. Google review request ================= */
 var RV = null, RVat = 0, RVe = '', asked0 = {}, hostR = null;
